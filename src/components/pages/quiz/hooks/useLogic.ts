@@ -1,17 +1,20 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { useAPIs, useSubmitAnswer, useSubmitQuiz } from './useAPIs'
 import { debounce } from '../utils/debounce'
 import { useQuizSubmission } from '../context/QuizSubmissionContext'
 
 type Props = {
   quizId: number
-  onSubmitSuccess?: () => void
 }
 
-export function useLogic({ quizId, onSubmitSuccess }: Props) {
+export function useLogic({ quizId }: Props) {
+  const navigate = useNavigate()
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [attemptId, setAttemptId] = useState<number | null>(null)
-  const [localAnswers, setLocalAnswers] = useState<Record<number, string | number>>({})
+  const [localAnswers, setLocalAnswers] = useState<
+    Record<number, string | number>
+  >({})
   const [quizData, setQuizData] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -52,7 +55,7 @@ export function useLogic({ quizId, onSubmitSuccess }: Props) {
         attemptId: number,
         questionId: number,
         value: string | number,
-        submitHook: any
+        submitHook: any,
       ) => {
         try {
           await submitHook.submitAnswer(questionId, value)
@@ -60,8 +63,8 @@ export function useLogic({ quizId, onSubmitSuccess }: Props) {
           console.error('Failed to submit answer:', error)
         }
       },
-      300
-    )
+      300,
+    ),
   ).current
 
   const handleAnswerChange = useCallback(
@@ -74,7 +77,7 @@ export function useLogic({ quizId, onSubmitSuccess }: Props) {
         debouncedSubmitAnswer(attemptId, questionId, value, submitAnswerHook)
       }
     },
-    [attemptId]
+    [attemptId],
   )
 
   const handleNext = useCallback(() => {
@@ -94,20 +97,31 @@ export function useLogic({ quizId, onSubmitSuccess }: Props) {
 
     try {
       const result = await submitQuizHook.submitQuiz()
+      console.log('sadfasdfasdf', result)
       setSubmissionData(result, quizData)
-      if (onSubmitSuccess) {
-        onSubmitSuccess()
-      }
+      navigate({
+        to: '/quiz/$id/submission',
+        params: { id: String(quizId) },
+      })
     } catch (error) {
       console.error('Failed to submit quiz:', error)
     }
-  }, [attemptId, quizData, setSubmissionData, onSubmitSuccess])
+  }, [attemptId, quizData, setSubmissionData, navigate, quizId])
+
+  const handleTimerExpired = useCallback(() => {
+    alert('Timer is up')
+    navigate({
+      to: '/quiz/$id/submission',
+      params: { id: String(quizId) },
+    })
+  }, [navigate, quizId])
 
   return {
     currentQuestionIndex,
     localAnswers,
     quizData,
     isLoading,
+    handleTimerExpired,
     attemptId,
     handleAnswerChange,
     handleNext,

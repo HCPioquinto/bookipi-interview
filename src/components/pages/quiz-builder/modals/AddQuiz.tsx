@@ -13,7 +13,7 @@ import { Button } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
 import { useQuiz } from '#/lib/context/QuizContext'
 import { useEffect, useState } from 'react'
-import { createQuiz, updateQuiz } from '#/lib/api/quiz'
+import { useQuizzesAPI } from '#/lib/api/quizzes'
 
 interface FormState {
   title: string
@@ -22,20 +22,10 @@ interface FormState {
   isPublished: boolean
 }
 
-async function handleSaveQuiz(
-  form: FormState,
-  selectedQuizId: number | undefined,
-) {
-  if (selectedQuizId) {
-    await updateQuiz({ ...form, id: selectedQuizId })
-  } else {
-    await createQuiz(form)
-  }
-}
-
 function useLogic() {
   const { quizModalOpen, selectedQuiz, setQuizModalOpen } = useQuiz()
   const [isLoading, setIsLoading] = useState(false)
+  const quizzesAPI = useQuizzesAPI()
 
   const [form, setForm] = useState<FormState>({
     title: selectedQuiz?.title || '',
@@ -60,7 +50,11 @@ function useLogic() {
   const saveQuiz = async () => {
     setIsLoading(true)
     try {
-      await handleSaveQuiz(form, selectedQuiz?.id)
+      if (selectedQuiz?.id) {
+        await quizzesAPI.updateQuiz({ ...form, id: selectedQuiz.id })
+      } else {
+        await quizzesAPI.createQuiz(form)
+      }
       setQuizModalOpen(false)
       window.location.reload()
     } catch (error) {

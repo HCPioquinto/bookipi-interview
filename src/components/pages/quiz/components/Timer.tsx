@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 
 type Props = {
   timeLimitSeconds: number
+  onExpire?: () => void
 }
 
-export function Timer({ timeLimitSeconds }: Props) {
+function useLogic({ timeLimitSeconds, onExpire }: Props) {
   const [timeRemaining, setTimeRemaining] = useState(timeLimitSeconds)
 
   useEffect(() => {
@@ -22,14 +23,28 @@ export function Timer({ timeLimitSeconds }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (timeRemaining === 0) {
+      onExpire?.()
+    }
+  }, [timeRemaining === 0])
+
   const minutes = Math.floor(timeRemaining / 60)
   const seconds = timeRemaining % 60
 
+  return {
+    minutes,
+    seconds,
+  }
+}
+export function Timer(props: Props) {
+  const logic = useLogic(props)
   return (
     <div className="text-right">
       <p className="text-sm text-gray-500">Time Remaining</p>
       <p className="text-2xl font-mono font-bold text-blue-600">
-        {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
+        {String(logic.minutes).padStart(2, '0')}:
+        {String(logic.seconds).padStart(2, '0')}
       </p>
     </div>
   )

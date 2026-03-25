@@ -12,13 +12,14 @@ import type { Quiz } from '#/lib/types/quiz'
 import { Pencil, Trash } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { QuizProvider, useQuiz } from '#/lib/context/QuizContext'
-import { deleteQuiz as deleteQuizApi } from '#/lib/api/quiz'
+import { useQuizzesAPI } from '#/lib/api/quizzes'
 
 function useLogic() {
   const { data: _quizzes = [] } = useQueryWrapper<Quiz[]>('/quizzes')
   const [deleteQuiz, setDeleteQuiz] = useState<Quiz | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const { setQuizModalOpen, setSelectedQuiz } = useQuiz()
+  const quizzesAPI = useQuizzesAPI()
 
   const quizzes = useMemo(() => {
     return _quizzes.filter((x: Quiz) => x.isPublished)
@@ -36,7 +37,7 @@ function useLogic() {
   const onConfirmDelete = async (item: Quiz) => {
     setIsDeleting(true)
     try {
-      await deleteQuizApi(item.id)
+      await quizzesAPI.deleteQuiz(item.id)
       setDeleteQuiz(null)
       window.location.reload()
     } catch (error) {

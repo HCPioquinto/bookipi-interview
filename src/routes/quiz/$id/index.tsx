@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import Quiz from 'pages/quiz/Quiz'
 
 export const Route = createFileRoute('/quiz/$id/')({
@@ -7,14 +7,5 @@ export const Route = createFileRoute('/quiz/$id/')({
 
 function RouteComponent() {
   const { id } = Route.useParams()
-  const navigate = useNavigate()
-
-  const handleSubmitSuccess = () => {
-    navigate({
-      to: '/quiz/$id/submission',
-      params: { id },
-    })
-  }
-
-  return <Quiz quizId={+id} onSubmitSuccess={handleSubmitSuccess} />
+  return <Quiz quizId={+id} />
 }

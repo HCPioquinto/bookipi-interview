@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useAPI } from '#/hooks/useAPI'
+import { useAttemptsAPI } from '#/lib/api/attempts'
 
 // Types
 export type QuestionType = 'mcq' | 'short' | 'code'
@@ -56,10 +56,10 @@ export type SubmitResult = {
 }
 
 export function useAPIs(quizId: number) {
-  const api = useAPI()
+  const attemptsAPI = useAttemptsAPI()
 
   const startAttempt = useCallback(() => {
-    return api.startAttempt(quizId)
+    return attemptsAPI.startAttempt(quizId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizId])
 
@@ -70,11 +70,11 @@ export function useAPIs(quizId: number) {
 
 // Separate hook for submitting answers (needs attemptId)
 export function useSubmitAnswer(attemptId: number) {
-  const api = useAPI()
+  const attemptsAPI = useAttemptsAPI()
 
   const submitAnswer = useCallback(
     (questionId: number, value: string | number) => {
-      return api.submitAnswer(attemptId, questionId, value)
+      return attemptsAPI.submitAnswer(attemptId, questionId, value)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [attemptId]
@@ -87,10 +87,10 @@ export function useSubmitAnswer(attemptId: number) {
 
 // Separate hook for submitting quiz (needs attemptId)
 export function useSubmitQuiz(attemptId: number) {
-  const api = useAPI()
+  const attemptsAPI = useAttemptsAPI()
 
   const submitQuiz = useCallback(() => {
-    return api.submitQuiz(attemptId)
+    return attemptsAPI.submitAttempt(attemptId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attemptId])
 

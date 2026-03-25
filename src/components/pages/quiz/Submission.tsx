@@ -21,7 +21,7 @@ function useLogic({ quizId }: Props) {
   }
 
   const handleGoToQuiz = () => {
-    navigate({ to: `/quiz/${quizId}` })
+    navigate({ to: `/` })
   }
 
   const sortedQuestions = quizData?.quiz?.questions
@@ -48,7 +48,7 @@ function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
           onClick={logic.handleGoToQuiz}
           className="px-6 py-2 bg-blue-600 text-white rounded border-none hover:bg-blue-700 cursor-pointer mr-3"
         >
-          Go to Quiz
+          Go to Quiz List
         </button>
         <button
           onClick={logic.handleGoHome}
@@ -78,7 +78,7 @@ function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
                 key={detail.questionId}
                 className={`mb-2.5 ${detail.correct ? 'text-green-600' : 'text-red-600'}`}
               >
-                Question {question?.position || detail.questionId}:{' '}
+                Question {question?.position + 1}:{' '}
                 {detail.correct ? '✓ Correct' : '✗ Incorrect'}
                 {detail.expected && ` (Expected: ${detail.expected})`}
                 <br />

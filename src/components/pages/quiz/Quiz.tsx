@@ -7,7 +7,6 @@ import { Timer } from './components/Timer'
 
 type Props = {
   quizId: number
-  onSubmitSuccess?: () => void
 }
 
 function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
@@ -58,7 +57,10 @@ function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
             </p>
           </div>
           {logic.quizData.quiz.timeLimitSeconds && (
-            <Timer timeLimitSeconds={logic.quizData.quiz.timeLimitSeconds} />
+            <Timer
+              timeLimitSeconds={logic.quizData.quiz.timeLimitSeconds}
+              onExpire={logic.handleTimerExpired}
+            />
           )}
         </div>
       </header>
@@ -94,7 +96,7 @@ function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
       </div>
 
       {/* Navigation Controls */}
-      <div className="flex justify-between items-center border-t border-gray-300 pt-4">
+      <div className="flex justify-between items-center border-t border-gray-300 pt-4 gap-4">
         <button
           onClick={logic.handlePrevious}
           disabled={isFirstQuestion}
@@ -131,8 +133,8 @@ function View({ logic }: { logic: ReturnType<typeof useLogic> }) {
   )
 }
 
-function Quiz({ quizId, onSubmitSuccess }: Props) {
-  const logic = useLogic({ quizId, onSubmitSuccess })
+function Quiz({ quizId }: Props) {
+  const logic = useLogic({ quizId })
   useAntiCheat({ attemptId: logic.attemptId })
 
   return <View logic={logic} />

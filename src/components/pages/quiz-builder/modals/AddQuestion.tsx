@@ -20,7 +20,7 @@ import { Input } from '#/components/ui/input'
 import { useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '#/components/ui/button'
-import { createQuestion, updateQuestion } from '#/lib/api/question'
+import { useQuestionsAPI } from '#/lib/api/question'
 import { useParams } from '@tanstack/react-router'
 
 type QuestionType = 'short' | 'mcq' | 'code'
@@ -38,6 +38,7 @@ function useLogic() {
   const params = useParams({ strict: false }) as { id?: string }
   const quizId = Number(params.id)
   const [isLoading, setIsLoading] = useState(false)
+  const questionsAPI = useQuestionsAPI()
 
   // Form state
   const [form, setForm] = useState<FormState>({
@@ -140,9 +141,12 @@ function useLogic() {
       }
 
       if (selectedQuestion?.id) {
-        await updateQuestion({ ...questionData, id: selectedQuestion.id })
+        await questionsAPI.updateQuestion({
+          ...questionData,
+          id: selectedQuestion.id,
+        })
       } else {
-        await createQuestion(questionData)
+        await questionsAPI.createQuestion(questionData)
       }
 
       closeModal(true) // Close modal and trigger refetch

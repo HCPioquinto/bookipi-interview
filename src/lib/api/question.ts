@@ -1,36 +1,46 @@
 import { useAPI } from '#/hooks/useAPI'
 import type { Question } from '../types/quiz'
 
-interface CreateQuestionData {
-  quizId: number
-  type: 'short' | 'mcq' | 'code'
-  prompt: string
-  correctAnswer?: string
-  options?: string[]
-}
+export function useQuestionsAPI() {
+  const { fetchAPI } = useAPI()
 
-interface UpdateQuestionData extends CreateQuestionData {
-  id: number
-}
+  function createQuestion(data: {
+    quizId: number
+    type: 'short' | 'mcq' | 'code'
+    prompt: string
+    correctAnswer?: string
+    options?: string[]
+  }) {
+    return fetchAPI<Question>(`/quizzes/${data.quizId}/questions`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
 
-export async function createQuestion(
-  data: CreateQuestionData,
-): Promise<Question> {
-  const api = useAPI()
-  return api.createQuestion(data)
-}
+  function updateQuestion(data: {
+    id: number
+    quizId: number
+    type: 'short' | 'mcq' | 'code'
+    prompt: string
+    correctAnswer?: string
+    options?: string[]
+  }) {
+    const { id, ...updateData } = data
+    return fetchAPI<Question>(`/questions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updateData),
+    })
+  }
 
-export async function updateQuestion(
-  data: UpdateQuestionData,
-): Promise<Question> {
-  const api = useAPI()
-  return api.updateQuestion(data)
-}
+  function deleteQuestion(quizId: number, questionId: number) {
+    return fetchAPI<void>(`/questions/${questionId}`, {
+      method: 'DELETE',
+    })
+  }
 
-export async function deleteQuestion(
-  quizId: number,
-  questionId: number,
-): Promise<void> {
-  const api = useAPI()
-  return api.deleteQuestion(quizId, questionId)
+  return {
+    createQuestion,
+    updateQuestion,
+    deleteQuestion,
+  }
 }

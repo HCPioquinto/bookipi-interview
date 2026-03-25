@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
-import { useAPI } from '#/hooks/useAPI'
+import { useAttemptsAPI } from '#/lib/api/attempts'
 
 type Props = {
   attemptId: number | null
 }
 
 export function useAntiCheat({ attemptId }: Props) {
-  const api = useAPI()
+  const attemptsAPI = useAttemptsAPI()
 
   // Helper function to send events to backend
   const sendEvent = async (eventType: string, data?: any) => {
@@ -19,7 +19,7 @@ export function useAntiCheat({ attemptId }: Props) {
     }
 
     try {
-      await api.sendAntiCheatEvent(attemptId, JSON.stringify(eventData))
+      await attemptsAPI.sendAntiCheatEvent(attemptId, JSON.stringify(eventData))
     } catch (error) {
       console.error('Failed to send anti-cheat event:', error)
     }

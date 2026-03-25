@@ -8,7 +8,7 @@ import {
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000'
 
-const token = '40649da0-5a2f-41d9-852e-1848e4443adb'
+const token = import.meta.env.VITE_TOKEN || '40649da0-5a2f-41d9-852e-1848e4443adb'
 
 export function useQueryWrapper<TData = unknown>(
   endpoint: string,

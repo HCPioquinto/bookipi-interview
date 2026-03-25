@@ -14,13 +14,14 @@ import DeleteModal from 'modules/modals/Delete'
 import { useState } from 'react'
 import AddQuizModal from './modals/AddQuiz'
 import { QuizProvider, useQuiz } from '#/lib/context/QuizContext'
-import { deleteQuiz as deleteQuizApi } from '#/lib/api/quiz'
+import { useQuizzesAPI } from '#/lib/api/quizzes'
 
 function useLogic() {
   const { data: quizzes = [] } = useQueryWrapper<Quiz[]>('/quizzes', 'GET')
   const [deleteQuiz, setDeleteQuiz] = useState<Quiz | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const { setQuizModalOpen, setSelectedQuiz } = useQuiz()
+  const quizzesAPI = useQuizzesAPI()
 
   const onEdit = (quiz: Quiz, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -28,14 +29,10 @@ function useLogic() {
     setQuizModalOpen(true)
   }
 
-  const onDelete = (item: Quiz) => {
-    setDeleteQuiz(item)
-  }
-
   const onConfirmDelete = async (item: Quiz) => {
     setIsDeleting(true)
     try {
-      await deleteQuizApi(item.id)
+      await quizzesAPI.deleteQuiz(item.id)
       setDeleteQuiz(null)
       window.location.reload()
     } catch (error) {
@@ -57,7 +54,6 @@ function useLogic() {
   return {
     quizzes,
     onEdit,
-    onDelete,
     deleteQuiz,
     onCancelDelete,
     onConfirmDelete,
@@ -128,12 +124,6 @@ function View() {
                         className="hover:text-primary"
                       >
                         <Pencil className="size-4" />
-                      </button>
-                      <button
-                        onClick={() => logic.onDelete(quiz)}
-                        className="text-red-900 hover:text-destructive"
-                      >
-                        <Trash className="size-4" />
                       </button>
                     </div>
                   </TableCell>
